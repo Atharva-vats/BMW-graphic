@@ -1340,6 +1340,7 @@ body {
    BOTTOM FRAME SCRUB BAR
    ========================================================================== */
 .bottom-scrub-bar {
+  visibility: hidden;
   position: fixed;
   bottom: 24px;
   left: 50%;
