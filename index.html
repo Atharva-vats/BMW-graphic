@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMW M4 Coupé | Pure Drift Dynamics by Atharva Vats</title>
+  <meta name="description" content="Experience the BMW M4 Coupé with interactive scroll-driven drift dynamics. Designed & Developed by Atharva Vats." />
+  <meta name="author" content="Atharva Vats" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Preloader Screen -->
+  <div id="preloader" class="preloader">
+    <div class="preloader-content">
+      <div class="m-stripes-loader">
+        <span class="stripe stripe-cyan"></span>
+        <span class="stripe stripe-navy"></span>
+        <span class="stripe stripe-red"></span>
+      </div>
+      <div class="brand-title">
+        <span class="m-badge">///M</span>
+        <h2>BMW M4 DRIFT DYNAMICS</h2>
+      </div>
+      <div class="creator-preload-credit">
+        <span>DEVELOPED BY ATHARVA VATS</span>
+      </div>
+      <div class="loading-bar-wrapper">
+        <div id="loading-bar" class="loading-bar"></div>
+      </div>
+      <div class="loading-status">
+        <span id="loading-text">Loading 176 High-Definition Frames...</span>
+        <span id="loading-percent">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Canvas for Full-Page Sequential Frames -->
+  <div class="canvas-container">
+    <canvas id="bmw-canvas"></canvas>
+    <div class="canvas-overlay-gradient"></div>
+    <div class="canvas-grid-lines"></div>
+  </div>
+
+  <!-- Floating Telemetry HUD (Fixed Overlay) -->
+  <aside id="telemetry-hud" class="telemetry-hud">
+    <div class="hud-header">
+      <div class="live-dot"></div>
+      <span class="hud-label">M DRIFT TELEMETRY</span>
+      <span class="hud-status" id="hud-status-badge">TRACK READY</span>
+    </div>
+
+    <div class="hud-grid">
+      <!-- Drift Angle Gauge -->
+      <div class="hud-card">
+        <span class="card-title"><i class="fa-solid fa-compass-drafting"></i> DRIFT ANGLE</span>
+        <div class="card-value-box">
+          <span class="card-val" id="hud-drift-angle">0.0</span>
+          <span class="card-unit">°</span>
+        </div>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill" id="hud-drift-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Lateral G-Force -->
+      <div class="hud-card">
+        <span class="card-title"><i class="fa-solid fa-arrows-split-up-and-left"></i> LATERAL G</span>
+        <div class="card-value-box">
+          <span class="card-val" id="hud-gforce">1.00</span>
+          <span class="card-unit">G</span>
+        </div>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill fill-red" id="hud-gforce-bar" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <!-- Speed & Throttle -->
+      <div class="hud-card">
+        <span class="card-title"><i class="fa-solid fa-gauge-high"></i> VELOCITY</span>
+        <div class="card-value-box">
+          <span class="card-val" id="hud-speed">124</span>
+          <span class="card-unit">KM/H</span>
+        </div>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill fill-cyan" id="hud-speed-bar" style="width: 50%;"></div>
+        </div>
+      </div>
+
+      <!-- Active Frame -->
+      <div class="hud-card">
+        <span class="card-title"><i class="fa-solid fa-film"></i> FRAME</span>
+        <div class="card-value-box">
+          <span class="card-val" id="hud-frame">001</span>
+          <span class="card-unit">/ 176</span>
+        </div>
+        <div class="mini-bar-track">
+          <div class="mini-bar-fill" id="hud-frame-bar" style="width: 1%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live G-Vector Visualizer -->
+    <div class="g-circle-wrapper">
+      <div class="g-circle">
+        <div class="g-crosshair-x"></div>
+        <div class="g-crosshair-y"></div>
+        <div class="g-target-dot" id="g-dot"></div>
+      </div>
+      <div class="g-desc">DYNAMIC YAW / G-VECTOR</div>
+    </div>
+
+    <!-- Creator Mini Badge -->
+    <div class="hud-creator-badge">
+      <i class="fa-solid fa-code"></i> By <strong>Atharva Vats</strong>
+    </div>
+  </aside>
+
+  <!-- Sticky Navbar -->
+  <header class="main-header">
+    <div class="header-left">
+      <a href="#section-hero" class="brand-logo">
+        <svg class="bmw-roundel" viewBox="0 0 100 100" width="36" height="36">
+          <circle cx="50" cy="50" r="48" fill="#000" stroke="#fff" stroke-width="3" />
+          <circle cx="50" cy="50" r="38" fill="none" stroke="#666" stroke-width="1.5" />
+          <path d="M 50 12 A 38 38 0 0 1 88 50 L 50 50 Z" fill="#0099ff" />
+          <path d="M 12 50 A 38 38 0 0 1 50 12 L 50 50 Z" fill="#ffffff" />
+          <path d="M 50 88 A 38 38 0 0 1 12 50 L 50 50 Z" fill="#0099ff" />
+          <path d="M 88 50 A 38 38 0 0 1 50 88 L 50 50 Z" fill="#ffffff" />
+          <circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="2.5" />
+          <text x="50" y="9" font-family="Outfit" font-size="7" font-weight="900" fill="#fff" text-anchor="middle">BMW</text>
+        </svg>
+        <span class="m-power-text">///M4 <span>COMPETITION</span></span>
+      </a>
+    </div>
+
+    <nav class="nav-links">
+      <a href="#section-hero" class="nav-item active">OVERVIEW</a>
+      <a href="#section-performance" class="nav-item">ENGINE</a>
+      <a href="#section-telemetry" class="nav-item">TELEMETRY</a>
+      <a href="#section-chassis" class="nav-item">xDRIVE</a>
+      <a href="#section-specs" class="nav-item">TECH SPECS</a>
+      <a href="#section-configurator" class="nav-item">STUDIO</a>
+      <a href="#section-credits" class="nav-item">CREDITS</a>
+    </nav>
+
+    <div class="header-right">
+      <!-- Creator Contact Link -->
+      <a href="mailto:atharvavats16@gmail.com" class="hud-pill-btn creator-btn" title="Contact Creator">
+        <i class="fa-solid fa-envelope"></i>
+        <span>atharvavats16@gmail.com</span>
+      </a>
+
+      <!-- Sound FX Button -->
+      <button id="sound-btn" class="hud-pill-btn" title="Toggle Engine Sound FX">
+        <i class="fa-solid fa-volume-xmark" id="sound-icon"></i>
+        <span id="sound-text">SOUND FX</span>
+      </button>
+
+      <!-- HUD Toggle Button -->
+      <button id="hud-toggle-btn" class="hud-pill-btn" title="Toggle Telemetry HUD">
+        <i class="fa-solid fa-sliders"></i>
+        <span>HUD</span>
+      </button>
+
+      <!-- CTA -->
+      <a href="#section-configurator" class="btn-m-primary">
+        <span>ORDER M4</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Website Content Floating Over Smooth Full-Scroll Canvas -->
+  <main class="page-content-wrapper">
+
+    <!-- Section 1: Hero -->
+    <section id="section-hero" class="content-section hero-section">
+      <div class="section-container">
+        <div class="hero-card">
+          <div class="badge-tag">
+            <span class="m-bar"></span>
+            <span>HIGH PERFORMANCE MOTORSPORT</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="title-sub">THE ALL-NEW</span>
+            <span class="title-main">BMW M4</span>
+            <span class="title-accent">DRIFT DYNAMICS</span>
+          </h1>
+          <p class="hero-description">
+            Experience uncompromised rear-wheel-drive dynamics powered by the legendary 3.0-liter M TwinPower Turbo inline 6-cylinder engine. Engineered to conquer the track sideways.
+          </p>
+          <div class="hero-actions">
+            <a href="#section-performance" class="btn-scroll-down">
+              <span>EXPLORE THE DRIFT</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </a>
+            <div class="scroll-hint">
+              <span class="mouse-icon"><span class="mouse-wheel"></span></span>
+              <span>SCROLL TO ADVANCE DRIFT VIDEO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Engine & Powertrain -->
+    <section id="section-performance" class="content-section">
+      <div class="section-container">
+        <div class="card-glass content-box">
+          <div class="badge-tag">
+            <span class="m-bar"></span>
+            <span>ENGINEERED TO DOMINATE</span>
+          </div>
+          <h2 class="chapter-title">M TWINPOWER TURBO S58</h2>
+          <p class="chapter-description">
+            High-revving adrenaline. Two mono-scroll turbochargers, direct high-precision injection, and track-derived oil cooling ensure instantaneous throttle response in high-G slides.
+          </p>
+          <div class="specs-pill-grid">
+            <div class="spec-pill">
+              <span class="spec-num">503</span>
+              <span class="spec-unit">HORSEPOWER</span>
+              <span class="spec-sub">@ 6,250 RPM</span>
+            </div>
+            <div class="spec-pill">
+              <span class="spec-num">650</span>
+              <span class="spec-unit">NM TORQUE</span>
+              <span class="spec-sub">2,750 - 5,500 RPM</span>
+            </div>
+            <div class="spec-pill">
+              <span class="spec-num">3.4</span>
+              <span class="spec-unit">SEC (0-100)</span>
+              <span class="spec-sub">M xDRIVE LAUNCH</span>
+            </div>
+            <div class="spec-pill">
+              <span class="spec-num">7,200</span>
+              <span class="spec-unit">MAX RPM</span>
+              <span class="spec-sub">REDLINE THRILL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: M Drift Analyzer -->
+    <section id="section-telemetry" class="content-section">
+      <div class="section-container flex-end">
+        <div class="card-glass content-box">
+          <div class="badge-tag red-badge">
+            <span class="m-bar bg-red"></span>
+            <span>REAL-TIME TELEMETRICS</span>
+          </div>
+          <h2 class="chapter-title">M DRIFT ANALYZER & TRACTION</h2>
+          <p class="chapter-description">
+            The integrated M Drift Analyzer grades your drift angle, duration, and line precision. With 10-stage M Traction Control, you choose the exact threshold of oversteer freedom.
+          </p>
+          <div class="drift-stat-showcase">
+            <div class="drift-meter-box">
+              <div class="meter-label">MAX DRIFT ANGLE RECORDED</div>
+              <div class="meter-val-large">48.6°</div>
+              <div class="meter-stars">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <span>5-STAR RATING</span>
+              </div>
+            </div>
+            <div class="drift-meter-box">
+              <div class="meter-label">ACTIVE M DIFFERENTIAL LOCK</div>
+              <div class="meter-val-large">100%</div>
+              <div class="meter-subtext">ELECTROMECHANICAL LOCKING</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Chassis Dynamics & xDrive -->
+    <section id="section-chassis" class="content-section">
+      <div class="section-container">
+        <div class="card-glass content-box">
+          <div class="badge-tag cyan-badge">
+            <span class="m-bar bg-cyan"></span>
+            <span>CHASSIS DYNAMICS</span>
+          </div>
+          <h2 class="chapter-title">ADAPTIVE M SUSPENSION & M xDRIVE</h2>
+          <p class="chapter-description">
+            Select between 4WD for ultimate lap times, 4WD Sport for controlled rear-biased slides, or pure 2WD for unfiltered rear-wheel smoking drift runs with DSC disconnected.
+          </p>
+          <div class="modes-selector">
+            <div class="mode-card active">
+              <div class="mode-header"><i class="fa-solid fa-fire"></i> 2WD PURITY</div>
+              <div class="mode-desc">100% rear wheel drive. Pure drifting without electronic intrusion.</div>
+            </div>
+            <div class="mode-card">
+              <div class="mode-header"><i class="fa-solid fa-bolt"></i> 4WD SPORT</div>
+              <div class="mode-desc">Rear-biased power delivery with supreme high-speed stability.</div>
+            </div>
+            <div class="mode-card">
+              <div class="mode-header"><i class="fa-solid fa-shield-halved"></i> 4WD TRACK</div>
+              <div class="mode-desc">Maximum mechanical grip and razor-sharp launch control.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Technical Specs Grid -->
+    <section id="section-specs" class="content-section">
+      <div class="section-container">
+        <div class="specs-wrapper">
+          <div class="section-heading text-center">
+            <span class="sub-badge">MOTORSPORT CRAFT</span>
+            <h2>ENGINEERED FOR SUPREMACY</h2>
+            <p>Every component refined in the wind tunnels and validated on the Nürburgring Nordschleife.</p>
+          </div>
+
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-disc-drive"></i></div>
+              <h3>M Carbon Ceramic Brakes</h3>
+              <p>Fade-free stopping power with 400mm front discs and gold-painted 6-piston calipers, reducing unsprung mass by 14kg.</p>
+              <div class="feature-metric">100-0 KM/H IN 31.2M</div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-chair"></i></div>
+              <h3>M Carbon Bucket Seats</h3>
+              <p>Weight-optimized bucket structure with visible carbon fiber elements and harness pass-throughs for track restraint.</p>
+              <div class="feature-metric">-9.6 KG WEIGHT SAVINGS</div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-wind"></i></div>
+              <h3>Carbon Fiber Reinforced Roof</h3>
+              <p>Lowers the center of gravity significantly for lightning-fast transient response during high-angle drift transitions.</p>
+              <div class="feature-metric">LOWER CENTER OF GRAVITY</div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-gear"></i></div>
+              <h3>8-Speed M Steptronic</h3>
+              <p>Drivelogic gearbox with paddle shifters delivering instantaneous gear changes with aggressive throttle blips.</p>
+              <div class="feature-metric">DRIVELOGIC 3-STAGE SHIFT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Color Configurator & Exhaust Sound -->
+    <section id="section-configurator" class="content-section">
+      <div class="section-container">
+        <div class="config-box card-glass">
+          <div class="config-left">
+            <div class="badge-tag">
+              <span class="m-bar"></span>
+              <span>BMW INDIVIDUAL STUDIO</span>
+            </div>
+            <h2>CONFIGURE YOUR M4 DYNAMICS</h2>
+            <p>Personalize your livery and trigger the twin-turbo exhaust soundtrack.</p>
+
+            <div class="color-picker-group">
+              <label class="group-label">M EXTERIOR FINISH: <span id="current-color-name">Isle of Man Green</span></label>
+              <div class="color-swatches">
+                <button class="swatch active" data-color="Isle of Man Green" data-hex="#0F382E" style="background: #0F382E;" title="Isle of Man Green"></button>
+                <button class="swatch" data-color="Sao Paulo Yellow" data-hex="#D4E42B" style="background: #D4E42B;" title="Sao Paulo Yellow"></button>
+                <button class="swatch" data-color="Frozen Portimao Blue" data-hex="#1C4B82" style="background: #1C4B82;" title="Frozen Portimao Blue"></button>
+                <button class="swatch" data-color="Toronto Red Metallic" data-hex="#8C1818" style="background: #8C1818;" title="Toronto Red Metallic"></button>
+                <button class="swatch" data-color="Alpine White Solid" data-hex="#EFEFEF" style="background: #EFEFEF;" title="Alpine White Solid"></button>
+                <button class="swatch" data-color="Black Sapphire Metallic" data-hex="#121316" style="background: #121316;" title="Black Sapphire Metallic"></button>
+              </div>
+            </div>
+
+            <div class="sound-preview-panel">
+              <label class="group-label">M PERFORMANCE EXHAUST SOUND</label>
+              <div class="sound-controls">
+                <button class="btn-sound-play" id="btn-play-rev">
+                  <i class="fa-solid fa-play"></i>
+                  <span>TRIGGER REV (7,200 RPM)</span>
+                </button>
+                <button class="btn-sound-play" id="btn-play-drift">
+                  <i class="fa-solid fa-road"></i>
+                  <span>DRIFT SLIDE SOUND FX</span>
+                </button>
+              </div>
+              <div class="audio-wave-visualizer" id="audio-wave">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-right">
+            <div class="summary-card">
+              <h3>BMW M4 COMPETITION COUPÉ</h3>
+              <div class="price-tag">$78,100 <span class="msrp">MSRP</span></div>
+              <ul class="summary-list">
+                <li><i class="fa-solid fa-check"></i> 503 HP 3.0L BMW M TwinPower Turbo S58</li>
+                <li><i class="fa-solid fa-check"></i> 8-Speed Sport Steptronic with Drivelogic</li>
+                <li><i class="fa-solid fa-check"></i> M Drift Analyzer & 10-Stage Traction</li>
+                <li><i class="fa-solid fa-check"></i> Adaptive M Suspension & Active Diff</li>
+              </ul>
+              <div class="cta-actions">
+                <button class="btn-m-primary btn-full">
+                  <span>BUILD & RESERVE NOW</span>
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button class="btn-m-secondary btn-full">
+                  <span>REQUEST TRACK TEST DRIVE</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Credits & Developer Showcase -->
+    <section id="section-credits" class="content-section">
+      <div class="section-container">
+        <div class="card-glass credits-card">
+          <div class="credits-header">
+            <div class="badge-tag">
+              <span class="m-bar"></span>
+              <span>CREATOR & DEVELOPMENT CREDITS</span>
+            </div>
+            <h2>PROJECT CREDITS</h2>
+            <p>Interactive high-performance web experience crafted with HTML5, CSS3, and JavaScript.</p>
+          </div>
+
+          <div class="credits-grid">
+            <div class="credit-box">
+              <div class="credit-icon"><i class="fa-solid fa-user-tie"></i></div>
+              <div class="credit-info">
+                <span class="credit-role">LEAD DESIGNER & DEVELOPER</span>
+                <h3 class="credit-name">Atharva Vats</h3>
+                <p class="credit-contact">
+                  <i class="fa-solid fa-envelope"></i>
+                  <a href="mailto:atharvavats16@gmail.com">atharvavats16@gmail.com</a>
+                </p>
+              </div>
+            </div>
+
+            <div class="credit-box">
+              <div class="credit-icon"><i class="fa-solid fa-layer-group"></i></div>
+              <div class="credit-info">
+                <span class="credit-role">TECHNOLOGY STACK</span>
+                <h3 class="credit-name">Pure Vanilla Architecture</h3>
+                <p class="credit-contact">
+                  <i class="fa-solid fa-code"></i>
+                  <span>HTML5 Canvas 2D, CSS Glassmorphism, Web Audio API</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="credits-footer-note">
+            <p>
+              Designed for ultra-smooth 60/120 FPS sequential video frame scrubbing across all viewport sizes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Persistent Bottom Frame Scrub Controller -->
+  <div class="bottom-scrub-bar">
+    <div class="scrub-container">
+      <button class="scrub-step-btn" id="scrub-prev" title="Step Back Frame"><i class="fa-solid fa-backward-step"></i></button>
+      <div class="scrub-track-wrapper">
+        <input type="range" id="frame-slider" min="1" max="176" value="1" step="1" class="frame-slider" />
+        <div class="slider-progress" id="slider-progress-bar"></div>
+      </div>
+      <button class="scrub-step-btn" id="scrub-next" title="Step Forward Frame"><i class="fa-solid fa-forward-step"></i></button>
+      <div class="scrub-indicators">
+        <span class="scrub-frame-text" id="bottom-frame-count">001 / 176</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer with Full Credits & Copyright -->
+  <footer class="main-footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <div class="m-footer-header">
+          <span class="m-logo">///M</span>
+          <span class="footer-title">BMW M MOTORSPORT</span>
+        </div>
+        <p class="footer-desc">The Ultimate Driving Machine. Driven by passion, perfected on the track.</p>
+        <div class="footer-creator-highlight">
+          <p><i class="fa-solid fa-code"></i> Designed &amp; Developed by <strong>Atharva Vats</strong></p>
+          <p><i class="fa-solid fa-envelope"></i> <a href="mailto:atharvavats16@gmail.com">atharvavats16@gmail.com</a></p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <div class="link-group">
+          <h4>MODELS</h4>
+          <a href="#section-hero">M4 Coupé</a>
+          <a href="#section-performance">M TwinPower S58</a>
+          <a href="#section-chassis">M xDrive AWD</a>
+          <a href="#section-configurator">Individual Studio</a>
+        </div>
+        <div class="link-group">
+          <h4>INNOVATIONS</h4>
+          <a href="#section-telemetry">Drift Analyzer</a>
+          <a href="#section-specs">Carbon Ceramics</a>
+          <a href="#section-specs">Bucket Seats</a>
+          <a href="#section-specs">Carbon Roof</a>
+        </div>
+        <div class="link-group">
+          <h4>CREATOR CONTACT</h4>
+          <a href="mailto:atharvavats16@gmail.com">atharvavats16@gmail.com</a>
+          <a href="#section-credits">Atharva Vats Profile</a>
+          <a href="#section-credits">Project Documentation</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p>&copy; 2026 <strong>Atharva Vats</strong>. All Rights Reserved. BMW and BMW M are registered trademarks of BMW AG.</p>
+        <div class="footer-legal">
+          <a href="mailto:atharvavats16@gmail.com">Contact Developer</a>
+          <a href="#section-hero">Back to Top</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
