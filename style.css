@@ -372,6 +372,7 @@ body {
    TELEMETRY HUD WIDGET (Fixed Floating Overlay)
    ========================================================================== */
 .telemetry-hud {
+  visibility: hidden;
   position: fixed;
   top: 86px;
   right: 24px;
